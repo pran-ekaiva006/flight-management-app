@@ -104,47 +104,21 @@ export default async function ConfirmationPage({
   return (
     <div className="mx-auto max-w-2xl space-y-6 print:max-w-none">
       <PageHeader
-        title="Booking Confirmed"
-        description="Your flight has been booked successfully!"
+        title={
+          booking.status === 'confirmed'
+            ? 'Booking confirmed'
+            : 'Booking details'
+        }
       />
 
       {/* ─── Confirmation Card ─── */}
       <div className="overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        {/* Success banner */}
-        <div className="bg-emerald-50 px-6 py-4 dark:bg-emerald-950/50">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900">
-              <svg
-                className="h-5 w-5 text-emerald-600 dark:text-emerald-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                />
-              </svg>
-            </div>
-            <div>
-              <p className="font-semibold text-emerald-800 dark:text-emerald-300">
-                Booking Confirmed!
-              </p>
-              <p className="text-sm text-emerald-600 dark:text-emerald-400">
-                Your PNR code is below. Save it for reference.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-6 p-6">
+        <div className="space-y-4 p-4 sm:p-6">
           {/* PNR + Status */}
           <div className="flex flex-col items-center gap-3 border-b border-gray-100 pb-6 dark:border-gray-800 sm:flex-row sm:justify-between">
             <div className="text-center sm:text-left">
               <p className="text-xs font-medium text-gray-400 dark:text-gray-500">
-                PNR CODE
+                Booking reference (PNR)
               </p>
               <p className="mt-1 font-mono text-3xl font-black tracking-wider text-gray-900 dark:text-white">
                 {booking.pnr_code}
@@ -162,7 +136,7 @@ export default async function ConfirmationPage({
             <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
               Flight Details
             </h3>
-            <div className="rounded-xl bg-gray-50 p-4 dark:bg-gray-800/50">
+            <div className="rounded-lg bg-surface p-2 sm:p-3">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -213,11 +187,11 @@ export default async function ConfirmationPage({
           </div>
 
           {/* Passenger + Seat */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             {/* Passenger */}
-            <div className="rounded-xl bg-gray-50 p-4 dark:bg-gray-800/50">
+            <div className="rounded-lg bg-surface p-2 sm:p-3">
               <h4 className="mb-2 text-xs font-semibold text-gray-400 dark:text-gray-500">
-                PASSENGER
+                Passenger
               </h4>
               <p className="font-medium text-gray-900 dark:text-white">
                 {passenger?.full_name || '—'}
@@ -238,9 +212,9 @@ export default async function ConfirmationPage({
             </div>
 
             {/* Seat */}
-            <div className="rounded-xl bg-gray-50 p-4 dark:bg-gray-800/50">
+            <div className="rounded-lg bg-surface p-2 sm:p-3">
               <h4 className="mb-2 text-xs font-semibold text-gray-400 dark:text-gray-500">
-                SEAT
+                Seat
               </h4>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
                 {seat.seat_number}
@@ -254,7 +228,7 @@ export default async function ConfirmationPage({
           {/* Price breakdown */}
           <div className="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
             <h4 className="mb-3 text-xs font-semibold text-gray-400 dark:text-gray-500">
-              PRICE BREAKDOWN
+              Fare breakdown
             </h4>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">

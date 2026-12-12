@@ -5,3 +5,14 @@ dist
 build
 coverage
 public
+artifacts
+.cache
+tmp
+temp
+.playwright-mcp
+.playwright-cli
+playwright-report
+blob-report
+test-results
+supabase/.temp
+supabase/.branches

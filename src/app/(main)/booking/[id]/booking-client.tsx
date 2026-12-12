@@ -9,14 +9,12 @@ interface BookingClientProps {
   flightId: string;
   initialSeats: SeatData[];
   basePrice: number;
-  passengers: number;
 }
 
 export function BookingClient({
   flightId,
   initialSeats,
   basePrice,
-  passengers,
 }: BookingClientProps) {
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const { selectSeat } = useFlightStore();
@@ -40,29 +38,12 @@ export function BookingClient({
   );
 
   return (
-    <div className="space-y-6">
-      <SeatMap
-        flightId={flightId}
-        initialSeats={initialSeats}
-        basePrice={basePrice}
-        selectedSeatId={selectedSeatId}
-        onSeatSelect={handleSeatSelect}
-      />
-
-      {/* Continue button */}
-      {selectedSeatId && (
-        <div className="flex justify-end">
-          <a
-            href={`/booking/${flightId}/passenger?seat=${selectedSeatId}&passengers=${passengers}`}
-            className="rounded-xl bg-gray-900 px-8 py-3 text-sm font-semibold text-white
-                       shadow-sm transition-all hover:bg-gray-800 hover:shadow-md
-                       focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
-                       dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
-          >
-            Continue to Passenger Details →
-          </a>
-        </div>
-      )}
-    </div>
+    <SeatMap
+      flightId={flightId}
+      initialSeats={initialSeats}
+      basePrice={basePrice}
+      selectedSeatId={selectedSeatId}
+      onSeatSelect={handleSeatSelect}
+    />
   );
 }

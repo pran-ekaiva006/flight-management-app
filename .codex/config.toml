@@ -1,0 +1,5 @@
+# Use the repository's locked MCP dependency and an isolated Chrome profile.
+[mcp_servers.playwright]
+command = "npm"
+args = ["run", "--silent", "mcp:playwright"]
+startup_timeout_sec = 30

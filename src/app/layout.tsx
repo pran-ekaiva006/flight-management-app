@@ -79,8 +79,12 @@ export default function RootLayout({
           {children}
           <Toaster position="top-center" richColors closeButton />
         </ThemeProvider>
-        <Analytics />
-        <SpeedInsights />
+        {process.env.SKYBOOKER_LOCAL_DEMO !== '1' && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

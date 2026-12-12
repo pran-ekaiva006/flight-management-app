@@ -36,3 +36,11 @@ export const SORT_LABELS: Record<FlightSortOption, string> = {
   departure_asc: 'Earliest Departure',
   departure_desc: 'Latest Departure',
 };
+
+export function startingFare(flight: FlightSearchResult) {
+  return Math.min(
+    ...flight.seatClasses
+      .filter((c) => c.available > 0)
+      .map((c) => c.startingPrice),
+  );
+}

@@ -21,6 +21,7 @@ export async function searchFlightSchedules({
     const originCode = resolveAirportCode(origin);
     const destinationCode = resolveAirportCode(destination);
 
+    if (!serverEnv.AIRLABS_API_KEY) return [];
     const params = new URLSearchParams({
       api_key: serverEnv.AIRLABS_API_KEY,
       dep_iata: originCode,

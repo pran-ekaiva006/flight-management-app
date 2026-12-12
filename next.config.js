@@ -43,34 +43,11 @@ const withPWA = require('@ducanh2912/next-pwa').default({
           expiration: { maxEntries: 64, maxAgeSeconds: 30 * 24 * 60 * 60 },
         },
       },
-      // ─── Search results (Stale While Revalidate) ───────
+      // Always load current inventory and the signed-in traveler's booking status.
       {
-        urlPattern: /\/search\?.*/i,
-        handler: 'StaleWhileRevalidate',
-        method: 'GET',
-        options: {
-          cacheName: 'search-results',
-          expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 },
-        },
-      },
-      // ─── Bookings page (Stale While Revalidate) ────────
-      {
-        urlPattern: /\/bookings$/i,
-        handler: 'StaleWhileRevalidate',
-        method: 'GET',
-        options: {
-          cacheName: 'bookings-page',
-          expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 },
-        },
-      },
-      // ─── Booking IDs (Network Only) ───────────────
-      {
-        urlPattern: /\/booking\/.*/i,
+        urlPattern: /\/(?:search|bookings?)(?:[/?]|$)/i,
         handler: 'NetworkOnly',
         method: 'GET',
-        options: {
-          cacheName: 'booking-dynamic',
-        },
       },
       // ─── Supabase API calls (Network First) ────────────
       {

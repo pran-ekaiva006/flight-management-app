@@ -126,16 +126,12 @@ export function SeatMap({
     return { sections: sectionData, columns: sortedCols };
   }, [seats]);
 
-  // Aisle position (between C and D for 6-col layout)
-  const aisleAfter = 'C';
+  const selected = seats.find((seat) => seat.id === selectedSeatId);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200/60 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-          Legend:
-        </span>
+      <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-1.5">
           <div className="h-5 w-5 rounded border border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-800" />
           <span className="text-xs text-gray-600 dark:text-gray-400">
@@ -154,20 +150,11 @@ export function SeatMap({
             Selected
           </span>
         </div>
-        {Object.entries(classLabels).map(([cls, info]) => (
-          <div key={cls} className="flex items-center gap-1.5">
-            <span
-              className={`rounded px-2 py-0.5 text-xs font-medium ${info.color}`}
-            >
-              {info.label}
-            </span>
-          </div>
-        ))}
       </div>
 
       {/* Seat Grid — scrollable on mobile */}
       <div className="overflow-x-auto rounded-2xl border border-gray-200/60 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div className="min-w-[360px] p-4 sm:p-6">
+        <div className="p-2 sm:p-6">
           {/* Fuselage header */}
           <div className="mb-4 flex items-center justify-center">
             <div className="flex h-8 items-center gap-2 rounded-full bg-gray-100 px-4 dark:bg-gray-800">
@@ -193,27 +180,14 @@ export function SeatMap({
           {/* Column headers */}
           <div className="mb-2 flex items-center justify-center gap-1">
             <div className="w-8" /> {/* Row number spacer */}
-            {columns.map((col) => (
-              <div
-                key={col}
-                className="flex items-center justify-center"
-                style={{ width: 40 }}
-              >
-                {col === columns[Math.ceil(columns.length / 2)] ? (
-                  <>
-                    <span className="mr-3 text-xs font-bold text-gray-400 dark:text-gray-500">
-                      {columns[Math.ceil(columns.length / 2) - 1]}
-                    </span>
-                    <div style={{ width: 20 }} />
-                    <span className="ml-3 text-xs font-bold text-gray-400 dark:text-gray-500">
-                      {col}
-                    </span>
-                  </>
-                ) : col !== columns[Math.ceil(columns.length / 2) - 1] ? (
-                  <span className="text-xs font-bold text-gray-400 dark:text-gray-500">
-                    {col}
-                  </span>
-                ) : null}
+            {columns.map((col, index) => (
+              <div key={col} className="flex items-center">
+                {index === Math.ceil(columns.length / 2) && (
+                  <div style={{ width: 20 }} />
+                )}
+                <span className="w-9 text-center text-xs text-muted">
+                  {col}
+                </span>
               </div>
             ))}
           </div>
@@ -270,12 +244,14 @@ export function SeatMap({
                                 ? `Seat ${seat.seat_number}, ${classLabels[seat.class]?.label ?? seat.class}, ${formatPrice(basePrice + seat.extra_fee)}`
                                 : `Seat ${seat.seat_number} is occupied`
                             }
-                            aria-pressed={selectedSeatId === seat.id}
+                            aria-pressed={
+                              seat.is_available && selectedSeatId === seat.id
+                            }
                             className={`
                               flex h-9 w-9 items-center justify-center rounded-md border-2 text-xs font-medium
                               transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
                               ${
-                                selectedSeatId === seat.id
+                                seat.is_available && selectedSeatId === seat.id
                                   ? seatColors.selected
                                   : seat.is_available
                                     ? seatColors.available
@@ -289,7 +265,7 @@ export function SeatMap({
                                 : `${seat.seat_number} — Occupied`
                             }
                           >
-                            {seat.seat_number.replace(/^\d+/, '')}
+                            {seat.seat_number}
                           </button>
                         ) : (
                           // Empty placeholder for missing seats (e.g., first class rows)
@@ -314,38 +290,28 @@ export function SeatMap({
         </div>
       </div>
 
-      {/* Selected seat info */}
-      {selectedSeatId && (
-        <div className="rounded-xl border border-gray-900/20 bg-gray-900 p-4 text-white dark:border-white/20 dark:bg-white dark:text-gray-900">
-          {(() => {
-            const seat = seats.find((s) => s.id === selectedSeatId);
-            if (!seat) return null;
-            return (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-sm font-bold dark:bg-gray-900/10">
-                    {seat.seat_number}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">
-                      Seat {seat.seat_number} ·{' '}
-                      {classLabels[seat.class]?.label ?? seat.class}
-                    </p>
-                    <p className="text-xs opacity-70">
-                      Extra fee: {formatPrice(seat.extra_fee)}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs opacity-70">Total</p>
-                  <p className="text-lg font-bold">
-                    {formatPrice(basePrice + seat.extra_fee)}
-                  </p>
-                </div>
-              </div>
-            );
-          })()}
+      {selected?.is_available && (
+        <div className="sticky bottom-16 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 md:bottom-2">
+          <div aria-live="polite">
+            <p className="text-sm text-muted">
+              Seat {selected.seat_number} · Total fare
+            </p>
+            <strong className="text-xl">
+              {formatPrice(basePrice + selected.extra_fee)}
+            </strong>
+          </div>
+          <a
+            className="journey-action"
+            href={`/booking/${flightId}/passenger?seat=${selected.id}&passengers=1`}
+          >
+            Continue to passenger details
+          </a>
         </div>
+      )}
+      {selected && !selected.is_available && (
+        <p role="alert">
+          That seat has been booked. Choose another seat to continue.
+        </p>
       )}
     </div>
   );

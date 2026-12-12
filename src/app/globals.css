@@ -113,3 +113,14 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.25);
   background-color: rgba(255, 255, 255, 0.03);
 }
+
+.journey-action {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60;
+}
+main :is(a, button, input, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+main .journey-action:focus-visible {
+  @apply outline-primary;
+}

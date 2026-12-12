@@ -7,7 +7,21 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "db:seed": "node supabase/seed/run-seed.js"
+    "db:seed": "node scripts/local-demo.mjs seed",
+    "demo:setup": "node scripts/local-demo.mjs setup",
+    "demo:dev": "node scripts/local-demo.mjs run next dev -H 127.0.0.1",
+    "demo:build": "node scripts/local-demo.mjs run next build",
+    "test:setup": "node scripts/local-demo.mjs check",
+    "test:journey": "node scripts/local-demo.mjs run playwright test",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint",
+    "mcp:playwright": "playwright-mcp --browser chrome --headless --isolated --output-dir artifacts/temporary/playwright-mcp",
+    "db:migrate": "supabase migration up --local",
+    "format:check": "prettier --check \"scripts/**/*.mjs\" \"tests/**/*.mjs\" playwright.config.mjs package.json",
+    "test": "node --test tests/repository.test.mjs",
+    "test:e2e": "npm run test:journey",
+    "verify": "npm test && npm run format:check && npm run check",
+    "verify:local": "npm run verify && npm run demo:setup && npm run demo:build && npm run test:journey"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
@@ -28,6 +42,8 @@
     "zustand": "^5.0.13"
   },
   "devDependencies": {
+    "@playwright/mcp": "0.0.87",
+    "@playwright/test": "1.58.2",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
@@ -37,6 +53,7 @@
     "eslint-plugin-prettier": "^5.5.5",
     "postcss": "^8",
     "prettier": "^3.8.3",
+    "supabase": "2.75.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^5",
     "ws": "^8.21.0"

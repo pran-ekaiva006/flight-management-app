@@ -11,13 +11,13 @@ import {
   normalizeSchedule,
   type AirLabsSchedule,
 } from '@/lib/airlabs/normalize';
+import { startingFare } from '../types/flight';
 import { generateDailyFlights } from './generate-flights';
 
 interface SearchFlightsParams {
   origin: string;
   destination: string;
   departureDate: string;
-  passengers: number;
   sort?: FlightSortOption;
 }
 
@@ -40,7 +40,6 @@ export async function searchFlights({
   origin,
   destination,
   departureDate,
-  passengers,
   sort = 'price_asc',
 }: SearchFlightsParams): Promise<FlightSearchResult[]> {
   const supabase = await createClient();
@@ -94,13 +93,14 @@ export async function searchFlights({
     // Aggregate seats by class
     const classMap = new Map<string, { available: number; minFee: number }>();
     for (const seat of seats) {
+      if (!seat.is_available) continue;
       const existing = classMap.get(seat.class);
       if (existing) {
-        if (seat.is_available) existing.available++;
+        existing.available++;
         existing.minFee = Math.min(existing.minFee, seat.extra_fee);
       } else {
         classMap.set(seat.class, {
-          available: seat.is_available ? 1 : 0,
+          available: 1,
           minFee: seat.extra_fee,
         });
       }
@@ -145,7 +145,7 @@ export async function searchFlights({
   const now = Date.now();
 
   let apiSchedules: any[] = [];
-  if (now - lastFetched > EXTERNAL_COOLDOWN_MS) {
+  if (process.env.AIRLABS_API_KEY && now - lastFetched > EXTERNAL_COOLDOWN_MS) {
     try {
       const schedules = await searchFlightSchedules({
         origin: resolvedOrigin,
@@ -229,11 +229,14 @@ export async function searchFlights({
 
   // 3. Generate built-in daily flights for this route and date
   // These serve as a reliable fallback that always produces results
-  const generatedFlights = generateDailyFlights(
-    resolvedOrigin,
-    resolvedDestination,
-    departureDate,
-  );
+  const generatedFlights =
+    process.env.SKYBOOKER_LOCAL_DEMO === '1'
+      ? []
+      : generateDailyFlights(
+          resolvedOrigin,
+          resolvedDestination,
+          departureDate,
+        );
 
   for (const genFlight of generatedFlights) {
     const key = `${genFlight.flight_no}|${genFlight.departs_at}`;
@@ -245,15 +248,15 @@ export async function searchFlights({
 
   // 4. Convert mapped values, filter by passenger count, and sort
   const results = Array.from(resultsMap.values()).filter(
-    (f) => f.totalAvailableSeats >= passengers,
+    (f) => f.totalAvailableSeats > 0,
   );
 
   results.sort((a, b) => {
     switch (sort) {
       case 'price_asc':
-        return a.base_price - b.base_price;
+        return startingFare(a) - startingFare(b);
       case 'price_desc':
-        return b.base_price - a.base_price;
+        return startingFare(b) - startingFare(a);
       case 'duration_asc':
         return a.durationMinutes - b.durationMinutes;
       case 'departure_asc':
@@ -271,4 +274,3 @@ export async function searchFlights({
 
   return results;
 }
-

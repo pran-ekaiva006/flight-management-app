@@ -212,6 +212,7 @@ export function LoginForm({ registered }: { registered?: boolean }) {
         </div>
         <input
           id="login-email"
+          aria-label="Email"
           name="email"
           type="email"
           autoComplete="off"
@@ -243,9 +244,10 @@ export function LoginForm({ registered }: { registered?: boolean }) {
         </div>
         <input
           id="login-password"
+          aria-label="Password"
           name="password"
           type={showPassword ? 'text' : 'password'}
-          autoComplete="new-password"
+          autoComplete="current-password"
           required
           aria-invalid={state?.error ? 'true' : undefined}
           placeholder="Password"

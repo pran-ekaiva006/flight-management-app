@@ -14,7 +14,7 @@ const serverSchema = z.object({
   // AirLabs Data API (free developer tier — 1,000 req/month)
   // Create a free account at https://airlabs.co, copy the API key,
   // and paste it into .env.local. No company verification required.
-  AIRLABS_API_KEY: z.string().min(1, 'AIRLABS_API_KEY is required'),
+  AIRLABS_API_KEY: z.string().optional(),
 });
 
 /**

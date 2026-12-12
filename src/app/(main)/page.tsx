@@ -280,7 +280,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
           {/* Premium Glassmorphism Search Panel */}
           <div className="w-full max-w-4xl mx-auto rounded-3xl glass-surface p-6 shadow-2xl shadow-violet-500/10">
-            <FlightSearchForm compact={false} />
+            <FlightSearchForm />
           </div>
 
           {/* Trust Metrics Ribbon */}

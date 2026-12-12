@@ -4,14 +4,12 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
-import { getAirportName } from '@/features/flights/utils/airport-codes';
 import Link from 'next/link';
 import { CancelBookingButton } from '@/features/booking/components/cancel-booking-button';
 import { RescheduleButton } from '@/features/booking/components/reschedule-button';
 import {
   Plane,
   Calendar,
-  CreditCard,
   TicketX,
   CheckCircle2,
   RotateCcw,
@@ -138,51 +136,6 @@ async function BookingsList() {
 
   return (
     <div className="space-y-8">
-      {/* Summary Stats Grid */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {[
-          {
-            label: 'Total Bookings',
-            value: bookings.length,
-            icon: <Plane className="h-5 w-5 text-primary" />,
-          },
-          {
-            label: 'Active',
-            value: bookings.filter((b) => b.status === 'confirmed').length,
-            icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
-          },
-          {
-            label: 'Cancelled',
-            value: bookings.filter((b) => b.status === 'cancelled').length,
-            icon: <XCircle className="h-5 w-5 text-red-500" />,
-          },
-          {
-            label: 'Total Spent',
-            value: formatPrice(
-              bookings
-                .filter((b) => b.status !== 'cancelled')
-                .reduce((sum, b) => sum + Number(b.total_price), 0),
-            ),
-            icon: <CreditCard className="h-5 w-5 text-accent" />,
-          },
-        ].map((stat, idx) => (
-          <div
-            key={idx}
-            className="card-3d rounded-2xl border border-border/40 bg-card p-5 shadow-sm"
-          >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-surface/50 border border-border/40">
-              {stat.icon}
-            </div>
-            <p className="text-xs font-bold text-muted uppercase tracking-widest">
-              {stat.label}
-            </p>
-            <p className="mt-1 text-2xl font-black text-text font-heading">
-              {stat.value}
-            </p>
-          </div>
-        ))}
-      </div>
-
       {/* Booking Cards */}
       <div className="space-y-4">
         {bookings.map((booking) => {
@@ -210,17 +163,11 @@ async function BookingsList() {
             departsAt.getTime() - Date.now() > 2 * 60 * 60 * 1000;
 
           return (
-            <div
+            <article
               key={booking.id}
-              className={`card-3d group relative overflow-hidden rounded-3xl border bg-card shadow-sm transition-all duration-300 hover:shadow-xl ${
-                booking.status === 'cancelled'
-                  ? 'border-border/30 opacity-60 hover:opacity-80'
-                  : 'border-border/40 hover:border-primary/30'
-              }`}
+              aria-label={`Booking ${booking.pnr_code}`}
+              className="rounded-xl border border-border bg-card"
             >
-              {booking.status !== 'cancelled' && (
-                <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary to-accent opacity-0 transition-opacity group-hover:opacity-100" />
-              )}
               <div className="p-6 sm:p-8">
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
                   {/* Left — route + info */}
@@ -232,7 +179,7 @@ async function BookingsList() {
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="text-lg font-bold text-text font-heading">
                           {flight
-                            ? `${getAirportName(flight.origin)} → ${getAirportName(flight.destination)}`
+                            ? `${flight.origin} → ${flight.destination}`
                             : 'Unknown Route'}
                         </span>
                         <span
@@ -242,6 +189,19 @@ async function BookingsList() {
                         </span>
                       </div>
 
+                      {flight && (
+                        <p className="mt-1 text-sm tabular-nums">
+                          {new Date(flight.departs_at).toLocaleTimeString(
+                            'en-GB',
+                            { hour: '2-digit', minute: '2-digit' },
+                          )}{' '}
+                          –{' '}
+                          {new Date(flight.arrives_at).toLocaleTimeString(
+                            'en-GB',
+                            { hour: '2-digit', minute: '2-digit' },
+                          )}
+                        </p>
+                      )}
                       <div className="mt-2 flex flex-wrap items-center gap-4 text-xs font-medium text-muted">
                         <p className="flex items-center gap-1.5 bg-surface/50 px-2.5 py-1 rounded-lg border border-border/30">
                           <Plane className="h-3.5 w-3.5" />
@@ -286,7 +246,7 @@ async function BookingsList() {
                   </div>
 
                   {/* Right — price + actions */}
-                  <div className="flex items-center gap-6 sm:flex-col sm:items-end justify-between border-t border-border/40 pt-4 sm:border-0 sm:pt-0">
+                  <div className="flex flex-wrap items-center gap-4 sm:flex-col sm:items-end justify-between border-t border-border/40 pt-4 sm:border-0 sm:pt-0">
                     <div className="text-right">
                       <p className="text-xs font-bold text-muted uppercase tracking-widest mb-1">
                         Total
@@ -324,7 +284,7 @@ async function BookingsList() {
                   </div>
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>

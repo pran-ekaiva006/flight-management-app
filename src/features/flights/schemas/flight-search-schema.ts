@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+export const travelerMessage =
+  'SkyBooker supports 1 traveler per booking. Search for one traveler to continue.';
+
+export function supportsTravelerCount(value: string | string[] | undefined) {
+  return value === undefined || value === '1';
+}
+
 /**
  * ─── Flight Search Schema ──────────────────────────────
  * Validates the flight search form input before querying.
@@ -27,11 +34,7 @@ export const flightSearchSchema = z.object({
       },
       { message: 'Departure date cannot be in the past' },
     ),
-  passengers: z
-    .number({ message: 'Please enter a valid number of passengers' })
-    .int('Passenger count must be a whole number')
-    .min(1, 'At least 1 passenger is required')
-    .max(9, 'Maximum 9 passengers allowed'),
+  passengers: z.literal(1, { message: travelerMessage }),
 });
 
 export type FlightSearchFormData = z.infer<typeof flightSearchSchema>;

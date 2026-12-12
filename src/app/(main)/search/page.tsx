@@ -8,6 +8,10 @@ import { FlightResultsSkeleton } from '@/features/flights/components/flight-resu
 import { FlightSortControls } from '@/features/flights/components/flight-sort-controls';
 import { searchFlights } from '@/features/flights/services/search-flights';
 import type { FlightSortOption } from '@/features/flights/types/flight';
+import {
+  supportsTravelerCount,
+  travelerMessage,
+} from '@/features/flights/schemas/flight-search-schema';
 import { SearchX } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -35,20 +39,17 @@ async function FlightResults({
   origin,
   destination,
   departureDate,
-  passengers,
   sort,
 }: {
   origin: string;
   destination: string;
   departureDate: string;
-  passengers: number;
   sort: FlightSortOption;
 }) {
   const flights = await searchFlights({
     origin,
     destination,
     departureDate,
-    passengers,
     sort,
   });
 
@@ -65,11 +66,7 @@ async function FlightResults({
   return (
     <div className="space-y-4">
       {flights.map((flight) => (
-        <FlightResultCard
-          key={flight.id}
-          flight={flight}
-          passengers={passengers}
-        />
+        <FlightResultCard key={flight.id} flight={flight} />
       ))}
     </div>
   );
@@ -81,29 +78,26 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
     searchParams.destination &&
     searchParams.departureDate;
 
-  const passengers = Number(searchParams.passengers) || 1;
+  const supported = supportsTravelerCount(searchParams.passengers);
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Search Flights"
-        description="Find the best flights for your journey"
-      />
+      <PageHeader title="Search Flights" />
 
       {/* Search Form Card */}
-      <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <FlightSearchForm
           defaultValues={{
             origin: searchParams.origin,
             destination: searchParams.destination,
             departureDate: searchParams.departureDate,
-            passengers: searchParams.passengers,
           }}
         />
       </div>
 
       {/* Search Results */}
-      {hasSearched && (
+      {!supported && <p role="alert">{travelerMessage}</p>}
+      {hasSearched && supported && (
         <div className="space-y-4">
           {/* Results header with sort controls */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -114,8 +108,7 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
                 <span className="text-primary">{searchParams.destination}</span>
               </h2>
               <p className="mt-1 text-xs text-muted font-medium">
-                {searchParams.departureDate} · {passengers}{' '}
-                {passengers === 1 ? 'passenger' : 'passengers'}
+                {searchParams.departureDate} · 1 traveler
               </p>
             </div>
             <FlightSortControls />
@@ -130,7 +123,6 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
               origin={searchParams.origin!}
               destination={searchParams.destination!}
               departureDate={searchParams.departureDate!}
-              passengers={passengers}
               sort={searchParams.sort || 'price_asc'}
             />
           </Suspense>

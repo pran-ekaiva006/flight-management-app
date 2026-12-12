@@ -16,7 +16,6 @@ export function CancelBookingButton({
   const [isOpen, setIsOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [optimisticCancelled, setOptimisticCancelled] = useState(false);
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -32,17 +31,9 @@ export function CancelBookingButton({
     setError(null);
   }, [isCancelling]);
 
-  // Handle escape key
   useEffect(() => {
-    if (!isOpen) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !isCancelling) {
-        setIsOpen(false);
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, isCancelling]);
+    if (isOpen) dialogRef.current?.showModal();
+  }, [isOpen]);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -60,30 +51,19 @@ export function CancelBookingButton({
     setIsCancelling(true);
     setError(null);
 
-    // Optimistic update
-    setOptimisticCancelled(true);
-
-    const result = await cancelBookingAction(bookingId);
-
-    if (result.success) {
-      setIsOpen(false);
-      setIsCancelling(false);
-      router.refresh();
-    } else {
-      // Rollback optimistic state
-      setOptimisticCancelled(false);
-      setError(result.error || 'Cancellation failed');
+    try {
+      const result = await cancelBookingAction(bookingId);
+      if (result.success) {
+        setIsOpen(false);
+        router.refresh();
+      } else {
+        setError(result.error || 'Cancellation failed');
+      }
+    } catch {
+      setError('Refresh My Bookings to check the status before trying again.');
+    } finally {
       setIsCancelling(false);
     }
-  }
-
-  // If optimistically cancelled, show cancelled badge
-  if (optimisticCancelled && !isOpen) {
-    return (
-      <span className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-500 dark:border-red-900 dark:text-red-400">
-        Cancelled
-      </span>
-    );
   }
 
   return (
@@ -100,18 +80,15 @@ export function CancelBookingButton({
 
       {/* Modal Overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
           aria-labelledby="cancel-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeModal();
+          }}
+          className="m-auto w-11/12 max-w-md rounded-2xl bg-card p-0 backdrop:bg-black/50"
         >
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
-            onClick={closeModal}
-          />
-
           {/* Dialog */}
           <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
             {/* Header with warning icon */}
@@ -152,7 +129,10 @@ export function CancelBookingButton({
 
             {/* Error */}
             {error && (
-              <div className="mx-6 mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-400">
+              <div
+                role="alert"
+                className="mx-6 mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-400"
+              >
                 {error}
               </div>
             )}
@@ -206,7 +186,7 @@ export function CancelBookingButton({
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

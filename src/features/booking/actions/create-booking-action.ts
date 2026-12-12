@@ -1,14 +1,13 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
+import { getCheckoutSeat } from '../utils/checkout-seat';
 import { passengerSchema } from '../schemas/passenger-schema';
 import { generatePNR } from '../utils/generate-pnr';
 
 interface BookingActionInput {
   flightId: string;
   seatId: string;
-  totalPrice: number;
   fullName: string;
   passportNo: string;
   nationality: string;
@@ -54,6 +53,10 @@ export async function createBookingAction(
     return { success: false, error: 'You must be logged in to book a flight' };
   }
 
+  const seat = await getCheckoutSeat(input.flightId, input.seatId);
+  if (!seat?.is_available)
+    return { success: false, error: 'Choose an available seat to continue.' };
+
   // 3. Generate unique PNR (retry on collision)
   let pnrCode = generatePNR();
   let retries = 0;
@@ -74,7 +77,7 @@ export async function createBookingAction(
     p_user_id: user.id,
     p_flight_id: input.flightId,
     p_seat_id: input.seatId,
-    p_total_price: input.totalPrice,
+    p_total_price: seat.total,
     p_pnr_code: pnrCode,
     p_full_name: validation.data.fullName,
     p_passport_no: validation.data.passportNo,
@@ -121,5 +124,5 @@ export async function createBookingAction(
   }
 
   // 5. Redirect to confirmation page
-  redirect(`/booking/confirmation/${bookingId}`);
+  return { success: true, bookingId };
 }
