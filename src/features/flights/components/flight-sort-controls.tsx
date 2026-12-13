@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { SORT_LABELS, type FlightSortOption } from '../types/flight';
+import { SORT_LABELS } from '../types/flight';
 
 /**
  * ─── Sort Controls ──────────────────────────────────────
@@ -10,8 +10,9 @@ import { SORT_LABELS, type FlightSortOption } from '../types/flight';
 export function FlightSortControls() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const sort = searchParams.get('sort');
   const currentSort =
-    (searchParams.get('sort') as FlightSortOption) || 'price_asc';
+    sort && Object.hasOwn(SORT_LABELS, sort) ? sort : 'price_asc';
 
   function handleSortChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -23,7 +24,7 @@ export function FlightSortControls() {
     <div className="flex items-center gap-2">
       <label
         htmlFor="sort-flights"
-        className="text-xs font-bold text-muted uppercase tracking-wider"
+        className="sr-only sm:not-sr-only text-xs font-bold text-muted uppercase tracking-wider"
       >
         Sort by
       </label>
@@ -31,9 +32,9 @@ export function FlightSortControls() {
         id="sort-flights"
         value={currentSort}
         onChange={handleSortChange}
-        className="rounded-lg border border-border/40 bg-surface px-3 py-1.5 text-xs font-medium
+        className="min-h-11 max-w-44 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium
                    text-text shadow-sm transition-colors cursor-pointer
-                   focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
+                   focus-visible:outline-[var(--focus)]
                    hover:border-border"
       >
         {Object.entries(SORT_LABELS).map(([value, label]) => (

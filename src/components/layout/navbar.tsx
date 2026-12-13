@@ -1,124 +1,130 @@
-import { createClient } from '@/lib/supabase/server';
+'use client';
+
 import Link from 'next/link';
-import { LogoutButton } from './logout-button';
-import { NAV_ITEMS } from './nav-config';
-import { NavIcon } from './nav-icon';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, Plane, X } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
-import { Plane } from 'lucide-react';
+import { LogoutButton } from './logout-button';
 
-export async function Navbar() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+const links = [
+  { href: '/search', label: 'Flights' },
+  { href: '/destinations', label: 'Destinations' },
+  { href: '/bookings', label: 'My Bookings' },
+] as const;
 
-  return (
-    <header className="sticky top-0 z-50 border-b border-border/40 bg-surface/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Logo */}
+export function Navbar({ account }: { account: string | null }) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: Event) {
+      if (event.target instanceof Node && !menu.current?.contains(event.target))
+        setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+  const items = links
+    .filter((link) => account || link.href !== '/bookings')
+    .map(({ href, label }) => {
+      const active = path === href || (href === '/search' && path === '/');
+      return (
         <Link
-          href="/"
-          aria-label="SkyBooker home"
-          className="flex items-center gap-2.5 group"
+          key={href}
+          href={href}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => setOpen(false)}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-md shadow-primary/20 transition-transform group-hover:scale-105">
-            <Plane className="h-5 w-5" />
-          </div>
-          <span className="hidden text-lg font-bold text-text sm:block font-heading tracking-tight">
-            SkyBooker
-          </span>
+          {label}
         </Link>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {user ? (
-            NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                <NavIcon icon={item.icon} className="h-4 w-4" />
-                {item.label}
-              </Link>
-            ))
-          ) : (
-            <>
-              <Link
-                href="/search"
-                className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                <NavIcon icon="search" className="h-4 w-4" />
-                Search Flights
-              </Link>
-              <Link
-                href="/#why-choose-us"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                Benefits
-              </Link>
-              <Link
-                href="/#destinations"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                Destinations
-              </Link>
-              <Link
-                href="/#how-it-works"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                How It Works
-              </Link>
-              <Link
-                href="/#reviews"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                Reviews
-              </Link>
-              <Link
-                href="/#faqs"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-muted transition-all hover:bg-muted/10 hover:text-text"
-              >
-                FAQs
-              </Link>
-            </>
-          )}
+      );
+    });
+  return (
+    <header className="site-header">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:bg-surface focus:p-3"
+      >
+        Skip to content
+      </a>
+      <div className="shell flex items-center gap-1 md:gap-3">
+        <Link className="wordmark" href="/" aria-label="SkyBooker home">
+          <Plane size={30} aria-hidden />
+          SkyBooker
+        </Link>
+        <nav className="desktop-links" aria-label="Main">
+          {items}
         </nav>
-
-        {/* Actions section */}
-        <div className="flex items-center gap-4">
+        <div className="ml-auto">
           <ThemeToggle />
-
-          {user ? (
-            <div className="flex items-center gap-4 border-l border-border/50 pl-4">
-              <div className="hidden items-center gap-2 sm:flex">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary border border-primary/20">
-                  {(user.user_metadata?.full_name || user.email || 'U')
-                    .charAt(0)
-                    .toUpperCase()}
-                </div>
-                <span className="text-sm font-medium text-text">
-                  {user.user_metadata?.full_name || user.email?.split('@')[0]}
+        </div>
+        {!account && (
+          <>
+            <Link
+              href="/signup"
+              className="hidden px-3 py-3 font-semibold md:block"
+            >
+              Sign up
+            </Link>
+            <Link href="/login" className="signin">
+              Sign in
+            </Link>
+          </>
+        )}
+        <div className={account ? 'relative' : 'relative md:hidden'} ref={menu}>
+          <button
+            type="button"
+            ref={trigger}
+            className="menu-trigger"
+            aria-label={account ? 'Account and navigation' : 'Navigation'}
+            aria-controls="navigation"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {account && (
+              <>
+                <span className="hidden max-w-32 truncate md:block">
+                  {account}
                 </span>
-              </div>
+                <ChevronDown size={17} className="hidden md:block" />
+              </>
+            )}
+            {open ? (
+              <X className="md:hidden" />
+            ) : (
+              <Menu className="md:hidden" />
+            )}
+          </button>
+          <div id="navigation" hidden={!open} className="navigation-menu">
+            {account && (
+              <p className="break-words px-3 py-2 text-muted">{account}</p>
+            )}
+            <nav aria-label="Traveler" className="md:hidden">
+              {items}
+            </nav>
+            {account ? (
               <LogoutButton />
-            </div>
-          ) : (
-            <div className="flex items-center gap-3 border-l border-border/50 pl-4">
-              <Link
-                href="/login"
-                className="hidden sm:block text-sm font-medium text-muted hover:text-text transition-colors"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/signup"
-                className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md shadow-primary/20 transition-all hover:bg-primary-600 hover:shadow-primary/30"
-              >
+            ) : (
+              <Link href="/signup" onClick={() => setOpen(false)}>
                 Sign up
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </header>

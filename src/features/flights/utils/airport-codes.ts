@@ -4,7 +4,7 @@
  * Used by the search service to resolve user-friendly input.
  */
 
-const CITY_TO_IATA: Record<string, string> = {
+export const CITY_TO_IATA: Record<string, string> = {
   // ─── India (Domestic) ──────────────────────────────────
   delhi: 'DEL',
   'new delhi': 'DEL',
@@ -111,13 +111,15 @@ const CITY_TO_IATA: Record<string, string> = {
  */
 export function resolveAirportCode(input: string): string {
   const normalized = input.trim().toLowerCase();
-  return CITY_TO_IATA[normalized] || input.toUpperCase();
+  return Object.hasOwn(CITY_TO_IATA, normalized)
+    ? (CITY_TO_IATA[normalized] ?? normalized.toUpperCase())
+    : normalized.toUpperCase();
 }
 
 /**
  * Get display name for an IATA code.
  */
-const IATA_TO_CITY: Record<string, string> = {
+export const IATA_TO_CITY: Record<string, string> = {
   // India
   DEL: 'Delhi', BOM: 'Mumbai', BLR: 'Bangalore', HYD: 'Hyderabad',
   CCU: 'Kolkata', MAA: 'Chennai', GOI: 'Goa', JAI: 'Jaipur',

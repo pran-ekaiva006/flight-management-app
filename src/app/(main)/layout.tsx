@@ -1,7 +1,7 @@
 import { Navbar } from '@/components/layout/navbar';
-import { MobileNav } from '@/components/layout/mobile-nav';
-import { FooterWrapper } from '@/components/layout/footer-wrapper';
+import { Footer } from '@/components/layout/footer';
 import { createClient } from '@/lib/supabase/server';
+import './travel.css';
 
 export default async function MainLayout({
   children,
@@ -12,17 +12,18 @@ export default async function MainLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const name: unknown = user?.user_metadata?.full_name;
+  const account = user
+    ? (typeof name === 'string' && name.trim()) || user.email || 'Traveler'
+    : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-text">
-      <Navbar />
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-12 lg:px-8">
+      <Navbar account={account} />
+      <main id="main" className="shell flex-1 py-6 md:pb-12">
         {children}
       </main>
-
-      <FooterWrapper isLoggedIn={!!user} />
-      <MobileNav isLoggedIn={!!user} />
+      <Footer />
     </div>
   );
 }

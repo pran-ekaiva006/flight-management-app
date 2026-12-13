@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
+import { chooseDate } from './calendar.mjs';
 
 async function review(page, name, info) {
   for (const width of [1440, 390]) {
@@ -79,7 +80,8 @@ test('a traveler books and cancels the last seat', async ({ page }, info) => {
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('To', { exact: true })).toBeFocused();
     await page.keyboard.type('BOM');
-    await page.getByLabel('Departure date').fill(flight.day);
+    await page.keyboard.press('Escape');
+    await chooseDate(page, flight.day);
     await page.getByRole('button', { name: 'Search flights' }).press('Enter');
     await expect(page.getByRole('article')).toHaveCount(2);
     const option = page.getByRole('article', { name: 'SB-101' });
@@ -174,7 +176,8 @@ test('a traveler books and cancels the last seat', async ({ page }, info) => {
     await page.goto('/search');
     await page.getByLabel('From', { exact: true }).fill('DEL');
     await page.getByLabel('To', { exact: true }).fill('BOM');
-    await page.getByLabel('Departure date').fill(flight.day);
+    await page.keyboard.press('Escape');
+    await chooseDate(page, flight.day);
     await page.locator('input[name=passengers]').evaluate((input) => {
       input.value = '2';
     });

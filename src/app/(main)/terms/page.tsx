@@ -12,11 +12,11 @@ export default function TermsPage() {
         Terms of Service
       </h1>
       <div className="prose prose-slate dark:prose-invert">
-        <p>
-          Welcome to SkyBooker. These Terms of Service outline the rules and regulations for the use of our website.
-        </p>
-        <p className="text-muted mt-4">
-          This is a placeholder page for the Terms of Service.
+        <h2 className="text-lg font-bold">Using the demo</h2>
+        <p className="mt-3 max-w-prose text-muted">
+          Search for one-way flights, book one seat and try cancelling a trip.
+          Schedules, prices and seat counts can be simulated. No payment is
+          taken and no airline ticket is issued.
         </p>
       </div>
     </div>

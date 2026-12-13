@@ -24,7 +24,7 @@ flowchart LR
 
 ## Search and inventory
 
-1. [Search form action](../src/features/flights/actions/search-flights-action.ts) validates input and redirects with URL parameters. The results page accepts direct links and currently performs fewer checks.
+1. [Search form action](../src/features/flights/actions/search-flights-action.ts) returns a canonical search URL or field errors. The form, action and results page share the [same parser](../src/features/flights/schemas/flight-search-schema.ts). The homepage stores the submitted route in its browser history entry for Back. Departure dates are calendar days with today evaluated in India. Phase 2C still needs airport-local schedule boundaries.
 2. [Search service](../src/features/flights/services/search-flights.ts) resolves airports, reads matching flights and available seats, groups by cabin and computes the minimum surcharge. Sorting and the card use `startingFare`.
 3. Outside the local runner, the [generator](../src/features/flights/services/generate-flights.ts) can supplement database rows. [AirLabs](../src/lib/airlabs/) uses a server key when configured. Normalization can shift dates and synthesize prices. The demo runner clears the key and disables generation.
 4. The map route at `src/app/(main)/booking/[id]/page.tsx` fetches a UUID or persists a dynamic result using a privileged client. Encoded offer fields, raw timestamp keys and a fixed 54-seat template can produce mismatches. The stored source constraint accepts manual and AirLabs. Generated selections currently lose their provenance.

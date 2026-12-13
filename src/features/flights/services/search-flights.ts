@@ -72,10 +72,7 @@ export async function searchFlights({
     .lte('departs_at', dayEnd)
     .in('status', ['scheduled', 'boarding', 'delayed']);
 
-  if (error) {
-    console.error('[searchFlights] Supabase error:', error);
-    // Don't return empty — fall through to generated flights
-  }
+  if (error) throw new Error('Flight search unavailable');
 
   const resultsMap = new Map<string, FlightSearchResult>();
 

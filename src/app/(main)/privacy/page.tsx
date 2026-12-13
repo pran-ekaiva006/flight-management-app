@@ -12,11 +12,12 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <div className="prose prose-slate dark:prose-invert">
-        <p>
-          At SkyBooker, we take your privacy seriously. This Privacy Policy document contains types of information that is collected and recorded by SkyBooker and how we use it.
-        </p>
-        <p className="text-muted mt-4">
-          This is a placeholder page for the Privacy Policy.
+        <h2 className="text-lg font-bold">Your demo data</h2>
+        <p className="mt-3 max-w-prose text-muted">
+          Use fictional details for every passenger. The demo stores booking
+          references and passenger details, including date of birth and passport
+          number. Cancelling a booking releases the seat and keeps the booking
+          history.
         </p>
       </div>
     </div>
